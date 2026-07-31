@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>CampusSync — Faculty Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --sb:#1c2434; --sb-hover:#252f42; --sb-active:#2d3a52;
+  --sb-border:rgba(255,255,255,0.06); --sb-text:#8a97ad; --sb-text-active:#fff;
+  --sb-width:220px; --bg:#f5f6f8; --card:#fff; --border:#e4e7ec; --border-dk:#d0d5dd;
+  --accent:#1f4e8c; --accent-hover:#17407a; --accent-light:#eef3fb; --accent-text:#1f4e8c;
+  --green:#2d7a4f; --green-bg:#eef7f2;
+  --amber:#7a5c1e; --amber-bg:#fdf6e7;
+  --red:#8c2d2d;   --red-bg:#fdf0f0;
+  --gray:#4b5563;  --gray-bg:#f1f3f6;
+  --txt:#1a202c; --txt2:#4b5563; --txt3:#8a97ad;
+  --shadow-sm:0 1px 4px rgba(0,0,0,.06);
+  --shadow:0 2px 12px rgba(0,0,0,.07);
+  --radius:10px; --tr:.18s ease;
+}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--txt);min-height:100vh;display:flex;font-size:14px;line-height:1.5}
+
+/* ── SIDEBAR ── */
+.sidebar{width:var(--sb-width);background:var(--sb);display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:200;overflow:hidden}
+.sb-logo{display:flex;align-items:center;gap:11px;padding:20px 18px;border-bottom:1px solid var(--sb-border)}
+.sb-logo-mark{width:34px;height:34px;background:var(--accent);border-radius:7px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.sb-logo-mark svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sb-logo-name{font-size:14.5px;font-weight:800;color:#fff;letter-spacing:-.3px}
+.sb-logo-sub{font-size:10px;color:var(--sb-text);letter-spacing:.3px;margin-top:1px}
+.sb-nav{flex:1;padding:12px 10px;display:flex;flex-direction:column;gap:1px;overflow-y:auto}
+.nav-link{display:flex;align-items:center;justify-content:space-between;padding:9px 10px;border-radius:7px;color:var(--sb-text);font-size:13.5px;font-weight:500;cursor:pointer;border:none;background:transparent;width:100%;text-align:left;font-family:'Plus Jakarta Sans',sans-serif;transition:background var(--tr),color var(--tr)}
+.nav-link:hover{background:var(--sb-hover);color:#c8d0dc}
+.nav-link.active{background:var(--sb-active);color:var(--sb-text-active);font-weight:600}
+.nav-badge{background:rgba(255,255,255,.12);color:#c8d0dc;font-size:10px;padding:1px 6px;border-radius:10px;font-weight:700;min-width:18px;text-align:center}
+.sb-divider{height:1px;background:var(--sb-border);margin:8px 10px}
+.sb-foot{padding:12px 10px;border-top:1px solid var(--sb-border)}
+.sb-user{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:7px;cursor:pointer;transition:background var(--tr)}
+.sb-user:hover{background:var(--sb-hover)}
+.sb-avatar{width:32px;height:32px;border-radius:50%;background:var(--accent);color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.sb-user-name{font-size:13px;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sb-user-role{font-size:11px;color:var(--sb-text);white-space:nowrap}
+.sb-signout{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:7px;color:var(--sb-text);font-size:13px;font-weight:500;cursor:pointer;transition:all var(--tr);margin-top:2px}
+.sb-signout:hover{background:rgba(220,38,38,.1);color:#f87171}
+
+/* ── TOPBAR ── */
+.main{margin-left:var(--sb-width);flex:1;display:flex;flex-direction:column;min-height:100vh}
+.topbar{background:#fff;border-bottom:1px solid var(--border);padding:0 28px;height:58px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;box-shadow:var(--shadow-sm)}
+.tb-left{display:flex;flex-direction:column}
+.tb-title{font-size:15px;font-weight:700;color:var(--txt)}
+.tb-sub{font-size:11.5px;color:var(--txt3);margin-top:1px}
+.tb-right{display:flex;align-items:center;gap:12px}
+.tb-clock{font-family:'DM Mono',monospace;font-size:12px;color:var(--txt2);background:var(--bg);padding:5px 11px;border-radius:6px;border:1px solid var(--border);letter-spacing:.4px}
+.tb-date{font-size:12px;color:var(--txt2);background:var(--bg);padding:5px 11px;border-radius:6px;border:1px solid var(--border)}
+.tb-av{width:34px;height:34px;border-radius:50%;background:var(--accent);color:#fff;font-size:12.5px;font-weight:700;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.notif-btn{position:relative;width:34px;height:34px;border-radius:6px;background:var(--bg);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background var(--tr)}
+.notif-btn:hover{background:#e9ebef}
+.notif-btn svg{width:16px;height:16px;stroke:var(--txt2);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.notif-pip{position:absolute;top:7px;right:7px;width:6px;height:6px;border-radius:50%;background:#c0392b;border:1.5px solid #fff}
+
+/* ── PAGES ── */
+.page{display:none;padding:26px 28px;animation:fadeIn .22s ease both}
+.page.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.page-header{margin-bottom:22px;display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.page-header h1{font-size:19px;font-weight:800;color:var(--txt);letter-spacing:-.4px}
+.page-header p{font-size:12.5px;color:var(--txt2);margin-top:3px}
+
+/* ── CARD ── */
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow-sm);margin-bottom:16px}
+.card-title{font-size:13.5px;font-weight:700;color:var(--txt);margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.card-title span{font-size:12px;font-weight:500;color:var(--txt3)}
+
+/* ── STAT CARDS ── */
+.stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px}
+.stat-box{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:18px 20px;box-shadow:var(--shadow-sm);transition:box-shadow var(--tr);border-left:3px solid transparent}
+.stat-box:hover{box-shadow:var(--shadow)}
+.stat-box.accent{border-left-color:var(--accent)}
+.stat-box-label{font-size:11.5px;font-weight:600;color:var(--txt3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px}
+.stat-box-val{font-size:26px;font-weight:800;font-family:'DM Mono',monospace;color:var(--txt);line-height:1}
+.stat-box-sub{font-size:11.5px;color:var(--txt3);margin-top:6px}
+
+/* ── TABLES ── */
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+thead th{text-align:left;font-size:11px;font-weight:700;color:var(--txt2);padding:0 14px 11px;letter-spacing:.6px;text-transform:uppercase;border-bottom:1.5px solid var(--border)}
+tbody td{padding:12px 14px;font-size:13.5px;color:var(--txt);border-bottom:1px solid var(--border)}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover td{background:#fafbfc}
+tbody td:first-child{font-weight:600}
+
+/* ── BADGES ── */
+.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:4px;font-size:11.5px;font-weight:600;letter-spacing:.2px}
+.b-green{background:var(--green-bg);color:var(--green)}
+.b-amber{background:var(--amber-bg);color:var(--amber)}
+.b-red{background:var(--red-bg);color:var(--red)}
+.b-blue{background:var(--accent-light);color:var(--accent-text)}
+.b-gray{background:var(--gray-bg);color:var(--gray)}
+.badge-dot::before{content:'';width:5px;height:5px;border-radius:50%;background:currentColor;display:inline-block;margin-right:5px;flex-shrink:0}
+
+/* ── BUTTONS ── */
+.btn{display:inline-flex;align-items:center;gap:6px;border:none;border-radius:7px;padding:9px 18px;font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:all var(--tr)}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover{background:var(--accent-hover)}
+.btn-outline{background:#fff;color:var(--txt2);border:1px solid var(--border-dk)}
+.btn-outline:hover{background:var(--bg);color:var(--txt)}
+.btn-sm{padding:6px 13px;font-size:12.5px}
+.btn-success{background:var(--green);color:#fff}
+.btn-success:hover{background:#246040}
+.btn-danger{background:var(--red);color:#fff}
+.btn-danger:hover{background:#7a2525}
+
+/* ── FORMS ── */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.form-grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:14px}
+.form-group{display:flex;flex-direction:column;gap:5px}
+.form-label{font-size:12px;font-weight:600;color:var(--txt2);text-transform:uppercase;letter-spacing:.4px}
+.form-label .req{color:var(--red)}
+.form-control{background:#fff;border:1px solid var(--border-dk);border-radius:7px;padding:9px 12px;font-family:'Plus Jakarta Sans',sans-serif;font-size:13.5px;color:var(--txt);outline:none;transition:border-color var(--tr),box-shadow var(--tr);width:100%;appearance:none}
+.form-control:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(31,78,140,.1)}
+select.form-control{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%234b5563' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;background-color:#fff;padding-right:32px}
+textarea.form-control{min-height:90px;resize:vertical;line-height:1.6}
+.form-control[readonly]{background:var(--bg);color:var(--txt3);cursor:default}
+
+/* ── SEARCH ── */
+.search-wrap{position:relative}
+.search-wrap input{padding-left:34px}
+.search-wrap svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:14px;height:14px;stroke:var(--txt3);fill:none;stroke-width:2;stroke-linecap:round;pointer-events:none}
+
+/* ── PROGRESS BAR ── */
+.pbar{height:5px;background:#e4e7ec;border-radius:3px;overflow:hidden}
+.pbar-fill{height:100%;border-radius:3px;transition:width .6s ease}
+
+/* ── ATTENDANCE ── */
+.att-summary{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.att-chip{padding:7px 14px;border-radius:6px;font-size:12.5px;font-weight:600;display:flex;align-items:center;gap:6px;background:var(--bg);border:1px solid var(--border)}
+.att-chip.present{background:var(--green-bg);color:var(--green);border-color:#b7ddc8}
+.att-chip.absent{background:var(--red-bg);color:var(--red);border-color:#e8b9b9}
+.att-chip.total{background:var(--accent-light);color:var(--accent-text);border-color:#b8ccec}
+.att-chip.pct{background:var(--gray-bg);color:var(--gray);border-color:#d0d5dd}
+.att-toggle{display:flex;border:1px solid var(--border-dk);border-radius:6px;overflow:hidden}
+.att-toggle button{padding:7px 14px;font-size:12.5px;font-weight:600;font-family:'Plus Jakarta Sans',sans-serif;cursor:pointer;border:none;background:#fff;color:var(--txt2);transition:all var(--tr);border-right:1px solid var(--border-dk)}
+.att-toggle button:last-child{border-right:none}
+.att-toggle button.mark-p{background:var(--green-bg);color:var(--green)}
+.att-toggle button.mark-a{background:var(--red-bg);color:var(--red)}
+.att-toggle button:hover:not(.mark-p):not(.mark-a){background:var(--bg)}
+
+/* ── APPROVALS ── */
+.appr-item{background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;margin-bottom:10px;transition:box-shadow var(--tr)}
+.appr-item:hover{box-shadow:var(--shadow)}
+.appr-header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:8px}
+.appr-stu{display:flex;align-items:center;gap:10px}
+.appr-av{width:36px;height:36px;border-radius:50%;background:var(--accent);color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.appr-name{font-size:14px;font-weight:700;color:var(--txt)}
+.appr-meta{font-size:12px;color:var(--txt2);margin-top:1px}
+.appr-reason{font-size:13px;color:var(--txt2);background:var(--bg);border-radius:6px;padding:8px 12px;margin:8px 0;border-left:3px solid var(--border-dk)}
+.appr-foot{display:flex;align-items:center;gap:8px;margin-top:10px}
+
+/* ── ANNOUNCEMENTS ── */
+.ann-item{background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:18px 20px;margin-bottom:10px;border-left:3px solid transparent}
+.ann-item.urgent{border-left-color:#c0392b}
+.ann-item.info{border-left-color:var(--accent)}
+.ann-item.success{border-left-color:var(--green)}
+.ann-item.warning{border-left-color:#b7770d}
+.ann-title{font-size:14px;font-weight:700;color:var(--txt);margin-bottom:5px}
+.ann-body{font-size:13px;color:var(--txt2);line-height:1.65}
+.ann-foot{display:flex;align-items:center;gap:12px;margin-top:10px;font-size:12px;color:var(--txt3)}
+
+/* ── TIMETABLE ── */
+.tt-wrap{overflow-x:auto}
+.tt-table{width:100%;border-collapse:collapse;min-width:700px}
+.tt-table th{background:var(--sb);color:rgba(255,255,255,.85);font-size:11.5px;font-weight:600;padding:10px 14px;text-align:center;letter-spacing:.4px}
+.tt-table th:first-child{text-align:left;background:#252f42}
+.tt-table td{padding:10px 14px;border:1px solid var(--border);font-size:12.5px;text-align:center;color:var(--txt2);vertical-align:middle}
+.tt-table td:first-child{font-family:'DM Mono',monospace;font-size:11.5px;color:var(--txt3);text-align:left;background:#fafbfc;font-weight:500}
+.tt-class{background:var(--accent-light);color:var(--accent-text);border-radius:5px;padding:5px 8px;font-size:12px;font-weight:600;display:inline-block;line-height:1.4}
+.tt-class.lab{background:#eef7f2;color:var(--green)}
+.tt-break{color:var(--txt3);font-style:italic;font-size:12px}
+.tt-today-col{background:#fafbff!important}
+.tt-table th.today-hdr{background:var(--accent)!important;color:#fff}
+
+/* ── REPORTS ── */
+.report-sub{background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:18px 20px;margin-bottom:12px}
+.report-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:12px}
+.rs-label{font-size:11px;font-weight:600;color:var(--txt3);text-transform:uppercase;letter-spacing:.4px;margin-bottom:3px}
+.rs-val{font-size:17px;font-weight:800;font-family:'DM Mono',monospace;color:var(--txt)}
+
+/* ── STUDENT PROFILE ── */
+.stu-profile-bar{background:var(--sb);border-radius:var(--radius);padding:20px 22px;color:#fff;display:flex;align-items:center;gap:18px;margin-bottom:14px}
+.stu-prof-av{width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,.15);border:2px solid rgba(255,255,255,.3);color:#fff;font-size:20px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.stu-prof-name{font-size:18px;font-weight:800;letter-spacing:-.3px}
+.stu-prof-reg{font-size:12px;color:rgba(255,255,255,.6);font-family:'DM Mono',monospace;margin-top:2px}
+.stu-prof-tags{display:flex;gap:7px;margin-top:7px;flex-wrap:wrap}
+.stu-tag{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:rgba(255,255,255,.85);font-size:11.5px;font-weight:600;padding:2px 9px;border-radius:4px}
+.stu-info-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.stu-info-box{background:#fff;border:1px solid var(--border);border-radius:7px;padding:12px 14px}
+.stu-info-label{font-size:10.5px;font-weight:700;color:var(--txt3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px}
+.stu-info-val{font-size:14px;font-weight:700;color:var(--txt)}
+.att-ring{position:relative;flex-shrink:0}
+.att-ring svg{transform:rotate(-90deg)}
+.att-ring-pct{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:15px;font-weight:800;color:#fff}
+.att-ring-sub{font-size:9.5px;color:rgba(255,255,255,.6);margin-top:1px}
+
+/* ── SCHEDULE ── */
+.sched-row{display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid var(--border)}
+.sched-row:last-child{border-bottom:none}
+.sched-time{font-family:'DM Mono',monospace;font-size:11.5px;color:var(--txt3);width:90px;flex-shrink:0}
+.sched-line{width:2px;height:32px;background:var(--border);border-radius:2px;flex-shrink:0}
+.sched-line.now{background:var(--accent)}
+.sched-subj{font-size:13.5px;font-weight:700;color:var(--txt)}
+.sched-room{font-size:12px;color:var(--txt2);margin-top:1px}
+.sched-now{background:var(--accent-light);border-radius:var(--radius);padding:12px 16px;border-left:3px solid var(--accent)}
+
+/* ── BAR CHART ── */
+.bar-chart{display:flex;align-items:flex-end;gap:10px;height:120px;margin:8px 0 4px;padding-bottom:24px;border-bottom:1.5px solid var(--border)}
+.bar-col{display:flex;flex-direction:column;align-items:center;flex:1}
+.bar{width:100%;border-radius:4px 4px 0 0;background:var(--accent);opacity:.8;position:relative;cursor:pointer;transition:opacity var(--tr)}
+.bar:hover{opacity:1}
+.bar::after{content:attr(data-v)'%';position:absolute;top:-18px;left:50%;transform:translateX(-50%);font-size:10.5px;font-weight:700;color:var(--txt2);opacity:0;transition:opacity var(--tr);white-space:nowrap}
+.bar:hover::after{opacity:1}
+.bar-label{font-size:11px;color:var(--txt3);margin-top:6px;font-weight:500}
+
+/* ── QUICK ACTIONS ── */
+.quick-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
+.quick-item{background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;cursor:pointer;transition:box-shadow var(--tr),border-color var(--tr)}
+.quick-item:hover{box-shadow:var(--shadow);border-color:var(--accent)}
+.quick-item-label{font-size:13px;font-weight:700;color:var(--txt);margin-bottom:2px}
+.quick-item-sub{font-size:11.5px;color:var(--txt3)}
+
+/* ── LOADING / SPINNER ── */
+.spinner{display:inline-block;width:18px;height:18px;border:2.5px solid var(--border-dk);border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading-row{text-align:center;padding:28px;color:var(--txt3);font-size:13.5px;display:flex;align-items:center;justify-content:center;gap:10px}
+
+/* ── MODAL ── */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:600;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s ease;backdrop-filter:blur(3px)}
+.modal-overlay.open{opacity:1;pointer-events:all}
+.modal{background:#fff;border-radius:12px;width:480px;max-width:92vw;box-shadow:0 20px 60px rgba(0,0,0,.18);transform:translateY(16px) scale(.97);transition:transform .25s ease;overflow:hidden}
+.modal-overlay.open .modal{transform:translateY(0) scale(1)}
+.modal-head{background:var(--sb);padding:20px 22px}
+.modal-head h2{font-size:16px;font-weight:700;color:#fff}
+.modal-head p{font-size:12px;color:rgba(255,255,255,.6);margin-top:2px}
+.modal-body{padding:20px 22px}
+.modal-foot{padding:0 22px 18px;display:flex;gap:8px}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:24px;right:24px;background:var(--sb);color:#fff;padding:11px 16px;border-radius:8px;font-size:13px;font-weight:600;display:flex;align-items:center;gap:8px;box-shadow:0 6px 24px rgba(0,0,0,.2);z-index:999;transform:translateY(12px);opacity:0;transition:all .25s ease;pointer-events:none;max-width:360px}
+.toast.show{transform:translateY(0);opacity:1}
+.toast.error{background:#7a2525}
+
+@media(max-width:900px){.stat-row{grid-template-columns:1fr 1fr}.quick-grid{grid-template-columns:1fr 1fr}.stu-info-grid{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+
+<!-- ── SIDEBAR ── -->
+<aside class="sidebar">
+  <div class="sb-logo">
+    <div class="sb-logo-mark">
+      <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+    </div>
+    <div>
+      <div class="sb-logo-name">CampusSync</div>
+      <div class="sb-logo-sub">Faculty Portal</div>
+    </div>
+  </div>
+  <nav class="sb-nav">
+    <button class="nav-link active" onclick="goPage('dashboard',this)">Dashboard</button>
+    <button class="nav-link" onclick="goPage('attendance',this)">Daily Attendance</button>
+    <button class="nav-link" onclick="goPage('students',this)">Student Information</button>
+    <div class="sb-divider"></div>
+    <button class="nav-link" onclick="goPage('approvals',this)">
+      Approvals <span class="nav-badge" id="nb-appr">—</span>
+    </button>
+    <button class="nav-link" onclick="goPage('reports',this)">Class Reports</button>
+    <button class="nav-link" onclick="goPage('timetable',this)">Timetable</button>
+    <div class="sb-divider"></div>
+    <button class="nav-link" onclick="goPage('announcements',this)">
+      Announcements <span class="nav-badge" id="nb-ann">—</span>
+    </button>
+  </nav>
+  <div class="sb-foot">
+    <div class="sb-user">
+      <div class="sb-avatar">DR</div>
+      <div>
+        <div class="sb-user-name">Dr. Ramesh Kumar</div>
+        <div class="sb-user-role">Assoc. Professor · CSE</div>
+      </div>
+    </div>
+    <div class="sb-signout" onclick="showToast('Signing out...','info');setTimeout(()=>location.reload(),1200)">Sign Out</div>
+  </div>
+</aside>
+
+<!-- ── MAIN ── -->
+<div class="main">
+  <header class="topbar">
+    <div class="tb-left">
+      <div class="tb-title" id="tb-title">Dashboard</div>
+      <div class="tb-sub">Department of Computer Science & Engineering &nbsp;·&nbsp; Academic Year 2025–26</div>
+    </div>
+    <div class="tb-right">
+      <div class="tb-date" id="tb-date">—</div>
+      <div class="tb-clock" id="tb-clock">--:-- --</div>
+      <div class="notif-btn" onclick="showToast('No new notifications','info')">
+        <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <div class="notif-pip"></div>
+      </div>
+      <div class="tb-av">DR</div>
+    </div>
+  </header>
+
+  <!-- ════ DASHBOARD ════ -->
+  <div class="page active" id="page-dashboard">
+    <div class="page-header">
+      <div>
+        <h1>Welcome back, Dr. Ramesh</h1>
+        <p id="dash-date-str"></p>
+      </div>
+      <button class="btn btn-primary" onclick="goPage('attendance',document.querySelectorAll('.nav-link')[1])">Mark Today's Attendance</button>
+    </div>
+    <div class="stat-row" id="dash-stats">
+      <div class="stat-box accent"><div class="stat-box-label">Total Students</div><div class="stat-box-val" id="ds-total">—</div><div class="stat-box-sub">CSE — Section A &amp; B</div></div>
+      <div class="stat-box"><div class="stat-box-label">Pending Leaves</div><div class="stat-box-val" id="ds-leaves">—</div><div class="stat-box-sub">Awaiting your approval</div></div>
+      <div class="stat-box"><div class="stat-box-label">Announcements</div><div class="stat-box-val" id="ds-ann">—</div><div class="stat-box-sub">Posted this week</div></div>
+      <div class="stat-box"><div class="stat-box-label">Avg. Attendance</div><div class="stat-box-val" id="ds-att">—</div><div class="stat-box-sub">Current month</div></div>
+    </div>
+    <div class="quick-grid">
+      <div class="quick-item" onclick="goPage('attendance',document.querySelectorAll('.nav-link')[1])"><div class="quick-item-label">Mark Attendance</div><div class="quick-item-sub">Record today's session</div></div>
+      <div class="quick-item" onclick="goPage('approvals',document.querySelectorAll('.nav-link')[3])"><div class="quick-item-label">Review Approvals</div><div class="quick-item-sub">Leave &amp; OD requests</div></div>
+      <div class="quick-item" onclick="goPage('students',document.querySelectorAll('.nav-link')[2])"><div class="quick-item-label">Student Information</div><div class="quick-item-sub">Profiles &amp; attendance</div></div>
+      <div class="quick-item" onclick="goPage('announcements',document.querySelectorAll('.nav-link')[6])"><div class="quick-item-label">Post Announcement</div><div class="quick-item-sub">Notify your students</div></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1.5fr 1fr;gap:16px">
+      <div class="card">
+        <div class="card-title">Attendance Overview <span>Past 6 months</span></div>
+        <div class="bar-chart" id="dash-chart"><div class="loading-row" style="flex:1"><div class="spinner"></div> Loading chart...</div></div>
+        <div id="dash-chart-meta" style="display:flex;gap:20px;margin-top:14px;font-size:12px;color:var(--txt3)"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Today's Schedule</div>
+        <div id="dash-schedule">
+          <div class="loading-row"><div class="spinner"></div> Loading...</div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Recent Announcements <span><a href="#" onclick="goPage('announcements',document.querySelectorAll('.nav-link')[6]);return false" style="color:var(--accent);text-decoration:none;font-weight:600">View all</a></span></div>
+      <div id="dash-ann-list"><div class="loading-row"><div class="spinner"></div> Loading...</div></div>
+    </div>
+  </div>
+
+  <!-- ════ ATTENDANCE ════ -->
+  <div class="page" id="page-attendance">
+    <div class="page-header">
+      <div><h1>Daily Attendance</h1><p>Mark and manage student attendance for your classes</p></div>
+      <button class="btn btn-primary" id="save-att-btn" onclick="saveAttendance()">Save &amp; Submit</button>
+    </div>
+    <div class="card" style="padding:18px 20px;margin-bottom:14px">
+      <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end">
+        <div class="form-group" style="min-width:200px">
+          <div class="form-label">Section</div>
+          <select class="form-control" id="att-section" onchange="loadAttStudents()">
+            <option value="A">CSE — Section A (III Year)</option>
+            <option value="B">CSE — Section B (III Year)</option>
+          </select>
+        </div>
+        <div class="form-group" style="min-width:200px">
+          <div class="form-label">Subject</div>
+          <select class="form-control" id="att-subject"></select>
+        </div>
+        <div class="form-group" style="min-width:150px">
+          <div class="form-label">Date</div>
+          <input type="date" class="form-control" id="att-date"/>
+        </div>
+        <div class="form-group" style="min-width:150px">
+          <div class="form-label">Period</div>
+          <select class="form-control" id="att-period">
+            <option value="1">1st (09:00 – 10:00)</option>
+            <option value="2">2nd (10:00 – 11:00)</option>
+            <option value="3">3rd (11:15 – 12:15)</option>
+            <option value="4">4th (12:15 – 13:00)</option>
+            <option value="5">5th (14:00 – 15:00)</option>
+            <option value="6">6th (15:00 – 16:00)</option>
+          </select>
+        </div>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-success btn-sm" onclick="markAll('P')">All Present</button>
+          <button class="btn btn-danger btn-sm" onclick="markAll('A')">All Absent</button>
+        </div>
+      </div>
+    </div>
+    <div class="att-summary">
+      <div class="att-chip total">Total: <strong id="chip-total">—</strong></div>
+      <div class="att-chip present">Present: <strong id="chip-p">0</strong></div>
+      <div class="att-chip absent">Absent: <strong id="chip-a">0</strong></div>
+      <div class="att-chip pct">Attendance: <strong id="chip-pct">—</strong></div>
+    </div>
+    <div class="card" style="padding:0;overflow:hidden">
+      <div style="padding:14px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between">
+        <div style="font-size:13.5px;font-weight:700" id="att-list-title">Student List</div>
+        <div class="search-wrap" style="max-width:220px">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="search" class="form-control" placeholder="Search student..." oninput="filterAttTable(this.value)" style="padding-left:32px"/>
+        </div>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>#</th><th>Register Number</th><th>Student Name</th><th>Cumulative Att%</th><th>Today</th></tr></thead>
+          <tbody id="att-tbody"><tr><td colspan="5"><div class="loading-row"><div class="spinner"></div> Loading students...</div></td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════ STUDENTS ════ -->
+  <div class="page" id="page-students">
+    <div id="stu-list-view">
+      <div class="page-header">
+        <div><h1>Student Information</h1><p>View student profiles, attendance records and academic data</p></div>
+        <div class="search-wrap" style="max-width:260px">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="search" class="form-control" placeholder="Search by name or register no." oninput="filterStu(this.value)" style="padding-left:32px"/>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap">
+        <button class="btn btn-outline btn-sm" onclick="filterStuStatus('all')">All Students</button>
+        <button class="btn btn-outline btn-sm" onclick="filterStuStatus('low')">Below 75% Attendance</button>
+        <button class="btn btn-outline btn-sm" onclick="filterStuStatus('good')">Good Standing</button>
+      </div>
+      <div class="card" style="padding:0;overflow:hidden">
+        <table>
+          <thead><tr><th>#</th><th>Student Name</th><th>Register Number</th><th>Section</th><th>Attendance %</th><th>CGPA</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody id="stu-tbody"><tr><td colspan="8"><div class="loading-row"><div class="spinner"></div> Loading students...</div></td></tr></tbody>
+        </table>
+      </div>
+    </div>
+    <div id="stu-detail-view" style="display:none">
+      <div class="page-header">
+        <div><h1>Student Profile</h1><p>Detailed attendance and academic information</p></div>
+        <button class="btn btn-outline" onclick="closeProfile()">← Back to List</button>
+      </div>
+      <div class="stu-profile-bar">
+        <div class="stu-prof-av" id="sd-av">?</div>
+        <div style="flex:1">
+          <div class="stu-prof-name" id="sd-name">—</div>
+          <div class="stu-prof-reg" id="sd-reg">—</div>
+          <div class="stu-prof-tags">
+            <span class="stu-tag" id="sd-sec">—</span>
+            <span class="stu-tag" id="sd-year">—</span>
+            <span class="stu-tag">CSE</span>
+          </div>
+        </div>
+        <div class="att-ring">
+          <svg width="84" height="84" viewBox="0 0 84 84">
+            <circle cx="42" cy="42" r="34" fill="none" stroke="rgba(255,255,255,.15)" stroke-width="7"/>
+            <circle cx="42" cy="42" r="34" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" id="sd-gauge" stroke-dasharray="213" stroke-dashoffset="213"/>
+          </svg>
+          <div class="att-ring-pct"><span id="sd-att-pct">—</span><span class="att-ring-sub">Attendance</span></div>
+        </div>
+      </div>
+      <div class="stu-info-grid">
+        <div class="stu-info-box"><div class="stu-info-label">Father's Name</div><div class="stu-info-val" id="sd-father">—</div></div>
+        <div class="stu-info-box"><div class="stu-info-label">Contact Number</div><div class="stu-info-val" id="sd-phone" style="font-family:'DM Mono',monospace;font-size:13.5px">—</div></div>
+        <div class="stu-info-box"><div class="stu-info-label">Email Address</div><div class="stu-info-val" id="sd-email" style="font-size:12.5px">—</div></div>
+        <div class="stu-info-box"><div class="stu-info-label">CGPA</div><div class="stu-info-val" id="sd-cgpa">—</div></div>
+        <div class="stu-info-box"><div class="stu-info-label">Classes Attended</div><div class="stu-info-val" id="sd-attended">—</div></div>
+        <div class="stu-info-box"><div class="stu-info-label">Total Classes</div><div class="stu-info-val" id="sd-total">—</div></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Subject-wise Attendance</div>
+        <table>
+          <thead><tr><th>Subject</th><th>Code</th><th>Attended</th><th>Total</th><th>Percentage</th><th>Status</th></tr></thead>
+          <tbody id="sd-subj-tbody"></tbody>
+        </table>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-outline" onclick="closeProfile()">← Back to List</button>
+        <button class="btn btn-primary" id="sd-alert-btn">Send Attendance Alert</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════ APPROVALS ════ -->
+  <div class="page" id="page-approvals">
+    <div class="page-header">
+      <div><h1>Approvals</h1><p>Review and action student leave and OD requests</p></div>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-outline btn-sm" onclick="filterAppr('all')">All</button>
+        <button class="btn btn-outline btn-sm" onclick="filterAppr('leave')">Leave</button>
+        <button class="btn btn-outline btn-sm" onclick="filterAppr('od')">OD</button>
+      </div>
+    </div>
+    <div id="appr-list"><div class="loading-row"><div class="spinner"></div> Loading approvals...</div></div>
+  </div>
+
+  <!-- ════ REPORTS ════ -->
+  <div class="page" id="page-reports">
+    <div class="page-header">
+      <div><h1>Class Reports</h1><p>Subject-wise attendance and performance overview</p></div>
+      <button class="btn btn-outline" onclick="showToast('Report exported as PDF','info')">Export Report</button>
+    </div>
+    <div id="report-subs"><div class="loading-row"><div class="spinner"></div> Loading reports...</div></div>
+    <div class="card" id="report-low-card" style="display:none">
+      <div class="card-title">Students Below 75% Attendance</div>
+      <table>
+        <thead><tr><th>Student Name</th><th>Register Number</th><th>Attendance %</th><th>Action</th></tr></thead>
+        <tbody id="report-low-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ════ TIMETABLE ════ -->
+  <div class="page" id="page-timetable">
+    <div class="page-header">
+      <div><h1>Weekly Timetable</h1><p>Your class schedule for the current week</p></div>
+      <button class="btn btn-outline" onclick="showToast('Timetable exported','info')">Export</button>
+    </div>
+    <div class="card" style="padding:0;overflow:hidden">
+      <div class="tt-wrap" id="tt-wrap"><div class="loading-row"><div class="spinner"></div> Loading timetable...</div></div>
+    </div>
+  </div>
+
+  <!-- ════ ANNOUNCEMENTS ════ -->
+  <div class="page" id="page-announcements">
+    <div class="page-header">
+      <div><h1>Announcements</h1><p>Post and manage announcements for your students</p></div>
+      <button class="btn btn-primary" onclick="document.getElementById('ann-modal').classList.add('open')">New Announcement</button>
+    </div>
+    <div id="ann-list"><div class="loading-row"><div class="spinner"></div> Loading announcements...</div></div>
+  </div>
+</div>
+
+<!-- ── ANNOUNCEMENT MODAL ── -->
+<div class="modal-overlay" id="ann-modal">
+  <div class="modal">
+    <div class="modal-head"><h2>New Announcement</h2><p>Post an announcement to your students</p></div>
+    <div class="modal-body">
+      <div class="form-group" style="margin-bottom:12px">
+        <div class="form-label">Title <span class="req">*</span></div>
+        <input type="text" class="form-control" id="ann-title" placeholder="Announcement title"/>
+      </div>
+      <div class="form-grid" style="margin-bottom:12px">
+        <div class="form-group">
+          <div class="form-label">Category</div>
+          <select class="form-control" id="ann-cat">
+            <option value="info">Information</option>
+            <option value="urgent">Urgent</option>
+            <option value="success">Achievement</option>
+            <option value="warning">Warning</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <div class="form-label">Target Section</div>
+          <select class="form-control" id="ann-target">
+            <option value="A">CSE — Section A</option>
+            <option value="B">CSE — Section B</option>
+            <option value="All">All Students</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <div class="form-label">Message <span class="req">*</span></div>
+        <textarea class="form-control" id="ann-msg" placeholder="Write your announcement here..."></textarea>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-primary" id="ann-submit-btn" onclick="postAnnouncement()">Post Announcement</button>
+      <button class="btn btn-outline" onclick="document.getElementById('ann-modal').classList.remove('open')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast-el"><span id="toast-msg">Done</span></div>
+
+<script>
+// ── CONFIG ─────────────────────────────────────────────────────────────────
+// Change this to your Tomcat server URL when deployed
+// e.g., 'http://localhost:8080/campussync'
+const API_BASE = 'http://localhost:8080/campussync';
+
+const FACULTY_ID = 1; // Will come from session in production
+
+// ── STATE ──────────────────────────────────────────────────────────────────
+const attState   = {};   // { studentId: 'P'|'A'|'' }
+let   stuData    = [];   // cached student list
+let   apprData   = [];   // cached approvals
+let   annData    = [];   // cached announcements
+let   apprFilter = 'all';
+let   lazyDone   = {};
+
+// ── CLOCK ──────────────────────────────────────────────────────────────────
+function pad(n){ return String(n).padStart(2,'0') }
+function fmtTime(d){ let h=d.getHours(),m=d.getMinutes(); const ap=h>=12?'PM':'AM'; h=h%12||12; return `${pad(h)}:${pad(m)} ${ap}` }
+function fmtDate(d){ const D=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],M=['January','February','March','April','May','June','July','August','September','October','November','December']; return `${D[d.getDay()]}, ${d.getDate()} ${M[d.getMonth()]} ${d.getFullYear()}` }
+function tick(){ const n=new Date(); document.getElementById('tb-clock').textContent=fmtTime(n); document.getElementById('tb-date').textContent=fmtDate(n); const ds=document.getElementById('dash-date-str'); if(ds) ds.textContent=fmtDate(n) }
+tick(); setInterval(tick, 1000);
+document.getElementById('att-date').value = new Date().toISOString().split('T')[0];
+
+// ── API HELPER ─────────────────────────────────────────────────────────────
+async function api(path, method='GET', body=null){
+  const opts = { method, headers:{'Content-Type':'application/json'} };
+  if(body) opts.body = JSON.stringify(body);
+  try {
+    const r = await fetch(API_BASE + path, opts);
+    const data = await r.json();
+    if(!r.ok) throw new Error(data.error || 'Request failed');
+    return data;
+  } catch(e) {
+    showToast('Error: ' + e.message, 'error');
+    throw e;
+  }
+}
+
+// ── NAVIGATION ─────────────────────────────────────────────────────────────
+const PAGE_TITLES = {dashboard:'Dashboard',attendance:'Daily Attendance',students:'Student Information',approvals:'Approvals',reports:'Class Reports',timetable:'Timetable',announcements:'Announcements'};
+
+function goPage(id, el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  if(el){ document.querySelectorAll('.nav-link').forEach(n=>n.classList.remove('active')); el.classList.add('active') }
+  document.getElementById('tb-title').textContent = PAGE_TITLES[id]||id;
+  if(!lazyDone[id]){ lazyDone[id]=true; initPage(id) }
+}
+
+async function initPage(id){
+  if(id==='dashboard')    await loadDashboard();
+  if(id==='attendance')   await loadAttSubjects();
+  if(id==='students')     await loadStudents();
+  if(id==='approvals')    await loadApprovals();
+  if(id==='reports')      await loadReports();
+  if(id==='timetable')    await loadTimetable();
+  if(id==='announcements')await loadAnnouncements();
+}
+
+// ── DASHBOARD ──────────────────────────────────────────────────────────────
+async function loadDashboard(){
+  try {
+    const d = await api('/api/dashboard');
+    document.getElementById('ds-total').textContent  = d.totalStudents  ?? '—';
+    document.getElementById('ds-leaves').textContent = d.pendingLeaves  ?? '—';
+    document.getElementById('ds-ann').textContent    = d.recentAnn      ?? '—';
+    document.getElementById('ds-att').textContent    = d.avgAttendance ? d.avgAttendance+'%' : '—';
+    document.getElementById('nb-appr').textContent   = d.pendingLeaves  ?? '—';
+
+    // Chart
+    buildChart(d.monthlyChart || []);
+
+    // Announcements
+    renderDashAnnouncements(d.announcements || []);
+
+    // Today's schedule (static for now — timetable data could be used)
+    renderTodaySchedule();
+
+  } catch(e){ console.error(e) }
+}
+
+function buildChart(months){
+  const container = document.getElementById('dash-chart');
+  if(!months.length){ container.innerHTML='<div class="loading-row">No attendance data available</div>'; return }
+  const vals = months.map(m=>m.pct||0);
+  const max  = Math.max(...vals, 1);
+  container.innerHTML = months.map(m=>`
+    <div class="bar-col">
+      <div class="bar" data-v="${m.pct||0}" style="height:${((m.pct||0)/max*100)}%"></div>
+      <div class="bar-label">${m.month||'—'}</div>
+    </div>`).join('');
+  const avg = (vals.reduce((a,b)=>a+b,0)/vals.length).toFixed(1);
+  const hi  = months.reduce((a,b)=>a.pct>b.pct?a:b);
+  const lo  = months.reduce((a,b)=>a.pct<b.pct?a:b);
+  document.getElementById('dash-chart-meta').innerHTML =
+    `<span>Average: <strong style="color:var(--txt)">${avg}%</strong></span>
+     <span>Highest: <strong style="color:var(--txt)">${hi.pct}% (${hi.month})</strong></span>
+     <span>Lowest: <strong style="color:var(--txt)">${lo.pct}% (${lo.month})</strong></span>`;
+}
+
+function renderDashAnnouncements(list){
+  const el = document.getElementById('dash-ann-list');
+  if(!list.length){ el.innerHTML='<div class="loading-row" style="font-size:13px">No announcements yet</div>'; return }
+  const first2 = list.slice(0,2);
+  el.innerHTML = `<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">${first2.map(a=>annCardHtml(a,false)).join('')}</div>`;
+}
+
+function renderTodaySchedule(){
+  document.getElementById('dash-schedule').innerHTML = `
+    <div class="sched-row sched-now">
+      <div class="sched-time">09:00 – 10:00</div><div class="sched-line now"></div>
+      <div><div class="sched-subj">Data Structures</div><div class="sched-room">Room 201 · CSE-A · <span class="badge b-blue" style="font-size:10px;padding:2px 6px">Ongoing</span></div></div>
+    </div>
+    <div class="sched-row"><div class="sched-time">10:00 – 11:00</div><div class="sched-line"></div><div><div class="sched-subj">DBMS</div><div class="sched-room">Room 305 · CSE-B</div></div></div>
+    <div class="sched-row"><div class="sched-time">11:15 – 12:15</div><div class="sched-line"></div><div><div class="sched-subj">OS Lab</div><div class="sched-room">Lab 102 · CSE-A</div></div></div>
+    <div class="sched-row"><div class="sched-time">14:00 – 15:00</div><div class="sched-line"></div><div><div class="sched-subj">Theory of Computation</div><div class="sched-room">Room 201 · CSE-A</div></div></div>`;
+}
+
+// ── ATTENDANCE ─────────────────────────────────────────────────────────────
+async function loadAttSubjects(){
+  const section = document.getElementById('att-section').value;
+  try {
+    const subs = await api(`/api/attendance/subjects?section=${section}`);
+    const sel  = document.getElementById('att-subject');
+    sel.innerHTML = subs.map(s=>`<option value="${s.subjectId}">${s.subjectName} (${s.subjectCode})</option>`).join('');
+    await loadAttStudents();
+  } catch(e){ console.error(e) }
+}
+
+async function loadAttStudents(){
+  const section = document.getElementById('att-section').value;
+  document.getElementById('att-list-title').textContent = `Student List — CSE Section ${section}`;
+  document.getElementById('att-tbody').innerHTML = `<tr><td colspan="5"><div class="loading-row"><div class="spinner"></div> Loading...</div></td></tr>`;
+  try {
+    const students = await api(`/api/students?section=${section}`);
+    stuData = students;
+    renderAttTable(students);
+  } catch(e){ console.error(e) }
+}
+
+function renderAttTable(students){
+  const tbody = document.getElementById('att-tbody');
+  if(!students.length){ tbody.innerHTML='<tr><td colspan="5" style="text-align:center;padding:24px;color:var(--txt3)">No students found</td></tr>'; return }
+  document.getElementById('chip-total').textContent = students.length;
+  tbody.innerHTML = students.map((s,i)=>{
+    const pct   = s.attendancePct||0;
+    const bc    = pct>=75?'b-blue':pct>=65?'b-amber':'b-red';
+    const barC  = pct>=75?'var(--accent)':pct>=65?'#b7770d':'var(--red)';
+    if(!attState[s.studentId]) attState[s.studentId]='';
+    const isP   = attState[s.studentId]==='P';
+    const isA   = attState[s.studentId]==='A';
+    return `<tr id="atr-${s.studentId}">
+      <td>${i+1}</td>
+      <td style="font-family:'DM Mono',monospace;font-size:13px">${s.regNumber}</td>
+      <td>${s.name}</td>
+      <td><div style="display:flex;align-items:center;gap:8px"><div class="pbar" style="width:80px"><div class="pbar-fill" style="width:${pct}%;background:${barC}"></div></div><span class="badge ${bc}">${pct}%</span></div></td>
+      <td><div class="att-toggle">
+        <button id="pb-${s.studentId}" class="${isP?'mark-p':''}" onclick="setAtt(${s.studentId},'P')">Present</button>
+        <button id="ab-${s.studentId}" class="${isA?'mark-a':''}" onclick="setAtt(${s.studentId},'A')">Absent</button>
+      </div></td>
+    </tr>`;
+  }).join('');
+  updateChips();
+}
+
+function setAtt(id, v){
+  attState[id] = v;
+  document.getElementById('pb-'+id).className = v==='P'?'mark-p':'';
+  document.getElementById('ab-'+id).className = v==='A'?'mark-a':'';
+  updateChips();
+}
+function markAll(v){ stuData.forEach(s=>setAtt(s.studentId, v)) }
+function updateChips(){
+  const p   = Object.values(attState).filter(v=>v==='P').length;
+  const a   = Object.values(attState).filter(v=>v==='A').length;
+  const tot = stuData.length;
+  const pct = tot ? Math.round(p/tot*100) : 0;
+  document.getElementById('chip-p').textContent   = p;
+  document.getElementById('chip-a').textContent   = a;
+  document.getElementById('chip-pct').textContent = (p||a) ? pct+'%' : '—';
+}
+function filterAttTable(q){ document.querySelectorAll('#att-tbody tr').forEach(tr=>{ tr.style.display=tr.textContent.toLowerCase().includes(q.toLowerCase())?'':'none' }) }
+
+async function saveAttendance(){
+  const unmarked = stuData.filter(s=>!attState[s.studentId]);
+  if(unmarked.length){ showToast(`${unmarked.length} student(s) not marked yet`,'error'); return }
+  const records = stuData.map(s=>({studentId:s.studentId, status:attState[s.studentId]||'A'}));
+  const payload = {
+    date:      document.getElementById('att-date').value,
+    subjectId: parseInt(document.getElementById('att-subject').value),
+    periodNo:  parseInt(document.getElementById('att-period').value),
+    facultyId: FACULTY_ID,
+    records
+  };
+  const btn = document.getElementById('save-att-btn');
+  btn.disabled=true; btn.textContent='Saving...';
+  try {
+    const r = await api('/api/attendance', 'POST', payload);
+    showToast(r.message || 'Attendance saved successfully','info');
+    // Reset state
+    stuData.forEach(s=>{ attState[s.studentId]=''; document.getElementById('pb-'+s.studentId).className=''; document.getElementById('ab-'+s.studentId).className='' });
+    updateChips();
+  } catch(e){ console.error(e) }
+  finally{ btn.disabled=false; btn.textContent='Save & Submit' }
+}
+
+// ── STUDENTS ───────────────────────────────────────────────────────────────
+async function loadStudents(){
+  document.getElementById('stu-tbody').innerHTML=`<tr><td colspan="8"><div class="loading-row"><div class="spinner"></div> Loading...</div></td></tr>`;
+  try {
+    const students = await api('/api/students');
+    stuData = students;
+    renderStuTable(students);
+  } catch(e){ console.error(e) }
+}
+
+function renderStuTable(list){
+  const tbody = document.getElementById('stu-tbody');
+  if(!list.length){ tbody.innerHTML='<tr><td colspan="8" style="text-align:center;padding:24px;color:var(--txt3)">No students found</td></tr>'; return }
+  tbody.innerHTML = list.map((s,i)=>{
+    const pct = s.attendancePct||0;
+    const low = pct < 75 && s.totalClasses > 0;
+    const bc  = pct>=75?'b-green':pct>=65?'b-amber':'b-red';
+    return `<tr data-status="${low?'low':'good'}">
+      <td>${i+1}</td>
+      <td>${s.name}</td>
+      <td style="font-family:'DM Mono',monospace;font-size:13px">${s.regNumber}</td>
+      <td><span class="badge b-gray">Section ${s.section}</span></td>
+      <td><span class="badge ${bc}">${pct}%</span></td>
+      <td style="font-family:'DM Mono',monospace;font-weight:700">${s.cgpa}</td>
+      <td>${low?'<span class="badge b-red">Low Attendance</span>':'<span class="badge b-green">Good Standing</span>'}</td>
+      <td><button class="btn btn-outline btn-sm" onclick="showProfile(${s.studentId})">View Profile</button></td>
+    </tr>`;
+  }).join('');
+}
+
+function filterStu(q){ document.querySelectorAll('#stu-tbody tr').forEach(tr=>{ tr.style.display=tr.textContent.toLowerCase().includes(q.toLowerCase())?'':'none' }) }
+function filterStuStatus(st){ document.querySelectorAll('#stu-tbody tr').forEach(tr=>{ tr.style.display=st==='all'||tr.dataset.status===st?'':'none' }) }
+
+async function showProfile(id){
+  document.getElementById('stu-list-view').style.display='none';
+  document.getElementById('stu-detail-view').style.display='block';
+  // Clear old data
+  ['sd-av','sd-name','sd-reg','sd-sec','sd-year','sd-father','sd-phone','sd-email','sd-cgpa','sd-attended','sd-total','sd-att-pct'].forEach(el=>document.getElementById(el).textContent='Loading...');
+  document.getElementById('sd-subj-tbody').innerHTML=`<tr><td colspan="6"><div class="loading-row"><div class="spinner"></div> Loading...</div></td></tr>`;
+  try {
+    const {student:s, subjectWise} = await api(`/api/students/${id}`);
+    document.getElementById('sd-av').textContent  = s.name.split(' ').map(x=>x[0]).join('');
+    document.getElementById('sd-name').textContent= s.name;
+    document.getElementById('sd-reg').textContent = 'Register No. '+s.regNumber;
+    document.getElementById('sd-sec').textContent = 'Section '+s.section;
+    document.getElementById('sd-year').textContent= s.year+' Year';
+    document.getElementById('sd-father').textContent  = s.fatherName||'—';
+    document.getElementById('sd-phone').textContent   = s.phone||'—';
+    document.getElementById('sd-email').textContent   = s.email||'—';
+    document.getElementById('sd-cgpa').textContent    = s.cgpa;
+    document.getElementById('sd-attended').textContent= (s.presentCount||0)+' / '+(s.totalClasses||0)+' classes';
+    document.getElementById('sd-total').textContent   = (s.totalClasses||0)+' classes';
+    const pct = s.attendancePct||0;
+    document.getElementById('sd-att-pct').textContent = pct+'%';
+    document.getElementById('sd-gauge').setAttribute('stroke-dashoffset', 213*(1-pct/100));
+    document.getElementById('sd-alert-btn').onclick = ()=>showToast(`Alert sent to ${s.name} and parent`,'info');
+
+    // Subject-wise table
+    document.getElementById('sd-subj-tbody').innerHTML = (subjectWise||[]).map(sub=>{
+      const a=sub.attendancePct||0;
+      const bc=a>=75?'b-green':a>=65?'b-amber':'b-red';
+      const barC=a>=75?'var(--accent)':a>=65?'#b7770d':'var(--red)';
+      return `<tr>
+        <td>${sub.subjectName}</td>
+        <td style="font-family:'DM Mono',monospace;font-size:12.5px">${sub.subjectCode}</td>
+        <td>${sub.presentCount}</td><td>${sub.totalClasses}</td>
+        <td><div style="display:flex;align-items:center;gap:8px"><div class="pbar" style="width:70px"><div class="pbar-fill" style="width:${a}%;background:${barC}"></div></div><strong style="font-size:12.5px">${a}%</strong></div></td>
+        <td><span class="badge ${bc}">${a>=75?'Satisfactory':a>=65?'At Risk':'Deficient'}</span></td>
+      </tr>`;
+    }).join('') || '<tr><td colspan="6" style="text-align:center;padding:16px;color:var(--txt3)">No subject data available</td></tr>';
+  } catch(e){ console.error(e) }
+}
+
+function closeProfile(){ document.getElementById('stu-list-view').style.display='block'; document.getElementById('stu-detail-view').style.display='none' }
+
+// ── APPROVALS ─────────────────────────────────────────────────────────────
+async function loadApprovals(){
+  document.getElementById('appr-list').innerHTML=`<div class="loading-row"><div class="spinner"></div> Loading...</div>`;
+  try {
+    apprData = await api('/api/approvals');
+    document.getElementById('nb-appr').textContent = apprData.filter(a=>a.status==='pending').length;
+    renderApprovals();
+  } catch(e){ console.error(e) }
+}
+
+function filterAppr(f){ apprFilter=f; renderApprovals() }
+
+function renderApprovals(){
+  const list = document.getElementById('appr-list');
+  const data = apprFilter==='all' ? apprData
+             : apprData.filter(a=>a.leaveType.toLowerCase()===apprFilter);
+  if(!data.length){ list.innerHTML='<div class="loading-row" style="font-size:13px">No requests found</div>'; return }
+  list.innerHTML = data.map(a=>{
+    const typeBadge   = a.leaveType==='Leave'?'<span class="badge b-blue">Leave</span>':'<span class="badge b-gray">OD</span>';
+    const statusBadge = a.status==='pending' ?'<span class="badge b-amber badge-dot">Pending</span>'
+                      : a.status==='approved'?'<span class="badge b-green">Approved</span>'
+                      : '<span class="badge b-red">Rejected</span>';
+    const actions = a.status==='pending'
+      ? `<button class="btn btn-success btn-sm" onclick="doApproval(${a.leaveId},'approved')">Approve</button>
+         <button class="btn btn-danger btn-sm"  onclick="doApproval(${a.leaveId},'rejected')">Reject</button>`
+      : '';
+    const initials = (a.studentName||'?').split(' ').map(x=>x[0]).join('');
+    return `<div class="appr-item" id="appr-${a.leaveId}">
+      <div class="appr-header">
+        <div class="appr-stu">
+          <div class="appr-av">${initials}</div>
+          <div>
+            <div class="appr-name">${a.studentName}</div>
+            <div class="appr-meta">${a.regNumber} · ${typeBadge} · ${a.noOfDays} day${a.noOfDays>1?'s':''} · ${a.fromDate} to ${a.toDate}</div>
+          </div>
+        </div>
+        <div style="font-size:11px;color:var(--txt3);font-family:'DM Mono',monospace;flex-shrink:0">${a.fromDate}</div>
+      </div>
+      <div class="appr-reason">${a.reason}<br><span style="font-size:11.5px;color:var(--txt3);margin-top:4px;display:block">Document: ${a.supportingDoc||'None'}</span></div>
+      <div class="appr-foot">${actions}${statusBadge}</div>
+    </div>`;
+  }).join('');
+}
+
+async function doApproval(leaveId, status){
+  try {
+    const r = await api(`/api/approvals/${leaveId}`, 'POST', {status});
+    // Update local state
+    const item = apprData.find(a=>a.leaveId===leaveId);
+    if(item) item.status = status;
+    document.getElementById('nb-appr').textContent = apprData.filter(a=>a.status==='pending').length;
+    renderApprovals();
+    showToast(r.message || 'Request updated','info');
+  } catch(e){ console.error(e) }
+}
+
+// ── REPORTS ───────────────────────────────────────────────────────────────
+async function loadReports(){
+  document.getElementById('report-subs').innerHTML=`<div class="loading-row"><div class="spinner"></div> Loading...</div>`;
+  try {
+    const {subjectReport, lowAttendance} = await api('/api/reports');
+    const container = document.getElementById('report-subs');
+    container.innerHTML = (subjectReport||[]).map(sub=>{
+      const avg  = sub.avgAttPct||0;
+      const bc   = avg>=75?'b-green':avg>=65?'b-amber':'b-red';
+      const barC = avg>=75?'var(--accent)':avg>=65?'#b7770d':'var(--red)';
+      return `<div class="report-sub">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+          <div><div style="font-size:14px;font-weight:700">${sub.subjectName}</div><div style="font-size:12px;color:var(--txt3);font-family:'DM Mono',monospace">${sub.subjectCode}</div></div>
+          <span class="badge ${bc}" style="font-size:13px;padding:5px 13px">${avg}%</span>
+        </div>
+        <div class="report-stats">
+          <div><div class="rs-label">Total Classes</div><div class="rs-val">${sub.totalClasses||0}</div></div>
+          <div><div class="rs-label">Avg. Attendance</div><div class="rs-val" style="color:${barC}">${avg}%</div></div>
+          <div><div class="rs-label">Total Students</div><div class="rs-val">${sub.totalStudents||0}</div></div>
+          <div><div class="rs-label">Absences</div><div class="rs-val">${sub.absentCount||0}</div></div>
+        </div>
+        <div class="pbar"><div class="pbar-fill" style="width:${avg}%;background:${barC}"></div></div>
+      </div>`;
+    }).join('') || '<div class="loading-row" style="font-size:13px">No report data available. Mark some attendance first.</div>';
+
+    // Low attendance
+    if(lowAttendance && lowAttendance.length){
+      document.getElementById('report-low-card').style.display='block';
+      document.getElementById('report-low-tbody').innerHTML = lowAttendance.map(s=>{
+        const pct=s.attendancePct||0;
+        const bc=pct>=65?'b-amber':'b-red';
+        return `<tr>
+          <td>${s.name}</td>
+          <td style="font-family:'DM Mono',monospace;font-size:13px">${s.regNumber}</td>
+          <td><span class="badge ${bc}">${pct}%</span></td>
+          <td><button class="btn btn-outline btn-sm" onclick="showToast('Alert sent to ${s.name} and parent','info')">Send Alert</button></td>
+        </tr>`;
+      }).join('');
+    }
+  } catch(e){ console.error(e) }
+}
+
+// ── TIMETABLE ─────────────────────────────────────────────────────────────
+async function loadTimetable(){
+  try {
+    const entries = await api('/api/timetable');
+    buildTimetable(entries);
+  } catch(e){ console.error(e) }
+}
+
+function buildTimetable(entries){
+  const DAYS    = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  const DATES   = ['17 Mar','18 Mar','19 Mar','20 Mar','21 Mar','22 Mar'];
+  const TIMES   = ['09:00–10:00','10:00–11:00','11:00–11:15','11:15–12:15','12:15–13:00','13:00–14:00','14:00–15:00','15:00–16:00'];
+  const BREAKS  = [2,5]; // period indices that are break/lunch
+  const todayIdx= new Date().getDay()-1;
+
+  // Build a map: day -> periodNo -> entry
+  const map = {};
+  entries.forEach(e=>{ const k=`${e.day}_${e.periodNo}`; map[k]=e });
+
+  let html = '<table class="tt-table"><thead><tr><th>Period / Time</th>';
+  DAYS.forEach((d,i)=>html+=`<th class="${i===todayIdx?'today-hdr':''}">${d}<br><span style="font-size:10px;opacity:.7">${DATES[i]}</span></th>`);
+  html+='</tr></thead><tbody>';
+
+  TIMES.forEach((t,pi)=>{
+    const realPeriod = pi+1;
+    html+=`<tr><td>${t}</td>`;
+    DAYS.forEach((d,di)=>{
+      const isToday = di===todayIdx;
+      const cls = isToday?'tt-today-col':'';
+      if(pi===2){ html+=`<td class="${cls}"><span class="tt-break">Break</span></td>`; return }
+      if(pi===5){ html+=`<td class="${cls}"><span class="tt-break">Lunch Break</span></td>`; return }
+      const e = map[`${d}_${realPeriod}`];
+      if(e) html+=`<td class="${cls}"><span class="tt-class ${e.isLab?'lab':''}">${e.subjectCode||e.subjectName}<br><span style="font-size:10px;opacity:.75">${e.room||''}</span></span></td>`;
+      else  html+=`<td class="${cls}">—</td>`;
+    });
+    html+='</tr>';
+  });
+  html+='</tbody></table>';
+  document.getElementById('tt-wrap').innerHTML=html;
+}
+
+// ── ANNOUNCEMENTS ─────────────────────────────────────────────────────────
+async function loadAnnouncements(){
+  document.getElementById('ann-list').innerHTML=`<div class="loading-row"><div class="spinner"></div> Loading...</div>`;
+  try {
+    annData = await api('/api/announcements');
+    document.getElementById('nb-ann').textContent = annData.length;
+    renderAnnouncements();
+  } catch(e){ console.error(e) }
+}
+
+function renderAnnouncements(){
+  const el = document.getElementById('ann-list');
+  if(!annData.length){ el.innerHTML='<div class="loading-row" style="font-size:13px">No announcements yet. Post your first one!</div>'; return }
+  el.innerHTML = annData.map(a=>annCardHtml(a,true)).join('');
+}
+
+function annCardHtml(a, withDelete){
+  const catLabel = {urgent:'Urgent',info:'Information',success:'Achievement',warning:'Warning'}[a.category]||a.category;
+  const badge    = {urgent:'b-red',info:'b-blue',success:'b-green',warning:'b-amber'}[a.category]||'b-gray';
+  const del      = withDelete ? `<button class="btn btn-outline btn-sm" style="margin-left:auto" onclick="deleteAnnouncement(${a.annId})">Delete</button>` : '';
+  return `<div class="ann-item ${a.category}" id="ann-${a.annId}" style="${!withDelete?'margin-bottom:0':''}">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px">
+      <span class="badge ${badge}">${catLabel}</span>
+      <div class="ann-title">${a.title}</div>
+    </div>
+    <div class="ann-body">${a.body}</div>
+    <div class="ann-foot"><span>${(a.createdAt||'').split(' ')[0]||'—'}</span><span>Target: ${a.targetSection}</span>${del}</div>
+  </div>`;
+}
+
+async function postAnnouncement(){
+  const title  = document.getElementById('ann-title').value.trim();
+  const body   = document.getElementById('ann-msg').value.trim();
+  const cat    = document.getElementById('ann-cat').value;
+  const target = document.getElementById('ann-target').value;
+  if(!title||!body){ showToast('Please fill in the title and message','error'); return }
+
+  const btn = document.getElementById('ann-submit-btn');
+  btn.disabled=true; btn.textContent='Posting...';
+  try {
+    const newAnn = await api('/api/announcements','POST',{title,body,category:cat,targetSection:target});
+    annData.unshift(newAnn);
+    document.getElementById('nb-ann').textContent = annData.length;
+    renderAnnouncements();
+    document.getElementById('ann-modal').classList.remove('open');
+    document.getElementById('ann-title').value='';
+    document.getElementById('ann-msg').value='';
+    showToast('Announcement posted successfully','info');
+  } catch(e){ console.error(e) }
+  finally{ btn.disabled=false; btn.textContent='Post Announcement' }
+}
+
+async function deleteAnnouncement(id){
+  if(!confirm('Delete this announcement?')) return;
+  try {
+    await api(`/api/announcements/${id}`,'DELETE');
+    annData = annData.filter(a=>a.annId!==id);
+    document.getElementById('nb-ann').textContent = annData.length;
+    renderAnnouncements();
+    showToast('Announcement deleted','info');
+  } catch(e){ console.error(e) }
+}
+
+// ── TOAST ─────────────────────────────────────────────────────────────────
+let toastTmr;
+function showToast(msg, type='info'){
+  const el = document.getElementById('toast-el');
+  document.getElementById('toast-msg').textContent = msg;
+  el.className = 'toast' + (type==='error'?' error':'');
+  el.classList.add('show');
+  clearTimeout(toastTmr);
+  toastTmr = setTimeout(()=>el.classList.remove('show'), 4000);
+}
+
+// ── MODAL CLOSE ────────────────────────────────────────────────────────────
+document.querySelectorAll('.modal-overlay').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('open')}));
+
+// ── INIT: load dashboard on page load ─────────────────────────────────────
+window.addEventListener('DOMContentLoaded', ()=>{ lazyDone['dashboard']=true; loadDashboard() });
+</script>
+</body>
+</html>
